@@ -5,9 +5,9 @@ import ko from "./ko.json";
 
 const BUNDLES: Record<string, object> = { en, ko };
 
-// The backend loads a locale lazily and merges it shallowly over the top-level keys, which would
-// drop a bundle added earlier. Adding a bundle before the backend loads would also make i18next skip
-// the backend. So deep-merge only into locales already in the store, and again after each load.
+// loadLocale() skips a locale that already has a bundle, so adding ours first would drop the app's
+// copy. It also bypasses the i18next backend, which means no "loaded" event. So deep-merge only into
+// locales already in the store, and again on each language change, which always follows the load.
 function apply(): void {
   if (!i18n.store) return;
   for (const [language, bundle] of Object.entries(BUNDLES)) {
@@ -24,5 +24,5 @@ export function registerPhoneTranslations(): void {
   registered = true;
   apply();
   i18n.on("initialized", apply);
-  i18n.on("loaded", apply);
+  i18n.on("languageChanged", apply);
 }

@@ -10,7 +10,6 @@ import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useToast } from "@/contexts/toast-api-context";
 import { useFetchQuery } from "@/data/query";
 import { CODE_SURFACE_DATASET } from "@/styles/code-surface";
-import { settingsStyles } from "@/styles/settings";
 import { getLogs, type LogKind } from "../../modules/paseo-phone-runtime";
 
 const LOG_KINDS: readonly LogKind[] = ["daemon", "ssh", "setup"];
@@ -78,12 +77,13 @@ export function PhoneLogsSheet({
       onClose={onClose}
       header={header}
       snapPoints={LOGS_SNAP_POINTS}
+      desktopHeight="85%"
       scrollable={false}
       testID="phone-linux-logs-sheet"
     >
       <View style={styles.sheetBody}>
         <SegmentedControl options={options} value={kind} onValueChange={onKindChange} size="sm" />
-        <Text style={settingsStyles.rowHint} selectable>
+        <Text style={styles.path} selectable>
           {logsQuery.data?.path ?? " "}
         </Text>
         <FlatList
@@ -110,6 +110,10 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 0,
     gap: theme.spacing[3],
     paddingBottom: theme.spacing[2],
+  },
+  path: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
   },
   logOutput: {
     color: theme.colors.foregroundMuted,

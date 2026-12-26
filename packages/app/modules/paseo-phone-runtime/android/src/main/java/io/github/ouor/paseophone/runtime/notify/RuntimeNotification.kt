@@ -116,10 +116,10 @@ object RuntimeNotification {
   private const val QUERY_CONFIRM_STOP = "confirmStop"
   private const val QUERY_LOGS = "logs"
 
-  // Same path as buildSettingsHostSectionRoute(serverId, "host") in packages/app/src/utils/host-routes.ts.
-  // `settings/hosts/<id>` alone redirects to Connections and drops the query. Without a serverId the link only opens the app.
+  // Same path as buildSettingsHostSectionRoute(serverId, "daemon") in packages/app/src/utils/host-routes.ts.
+  // `settings/hosts/<id>` alone and legacy section slugs (`host`) redirect and drop the query. Without a serverId the link only opens the app.
   private fun hostPath(serverId: String?, query: String?): String =
-    if (serverId == null) "" else "settings/hosts/${Uri.encode(serverId)}/host" + (query?.let { "?$it" } ?: "")
+    if (serverId == null) "" else "settings/hosts/${Uri.encode(serverId)}/daemon" + (query?.let { "?$it" } ?: "")
 
   private fun deepLink(context: Context, path: String, requestCode: Int): PendingIntent {
     val intent =

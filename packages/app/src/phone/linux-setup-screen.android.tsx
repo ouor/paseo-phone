@@ -1,5 +1,11 @@
 import * as Clipboard from "expo-clipboard";
-import { Check, Circle, Copy, FileText, Play, RotateCw, X } from "lucide-react-native";
+import Check from "lucide-react-native/icons/check";
+import Circle from "lucide-react-native/icons/circle";
+import Copy from "lucide-react-native/icons/copy";
+import FileText from "lucide-react-native/icons/file-text";
+import Play from "lucide-react-native/icons/play";
+import RotateCw from "lucide-react-native/icons/rotate-cw";
+import X from "lucide-react-native/icons/x";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert as NativeAlert, ScrollView, Text, View } from "react-native";
@@ -11,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useToast } from "@/contexts/toast-api-context";
 import { useFetchQuery } from "@/data/query";
+import { useNativeSplashLaunchCommit } from "@/native-splash";
 import { StartupSplashScreen } from "@/screens/startup-splash-screen";
 import { CODE_SURFACE_DATASET } from "@/styles/code-surface";
 import type { Theme } from "@/styles/theme";
@@ -89,6 +96,8 @@ function SetupFrame({
   description: string;
   children: ReactNode;
 }) {
+  // AppShell, which normally ends the launch screen, is not mounted while this shows.
+  useNativeSplashLaunchCommit();
   return (
     <View style={styles.screen} testID="phone-linux-setup">
       <ScrollView contentContainerStyle={styles.scrollContent}>

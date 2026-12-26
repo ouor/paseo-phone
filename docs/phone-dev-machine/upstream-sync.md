@@ -32,18 +32,23 @@ git remote set-url --push upstream DISABLED
    git switch main && git pull --ff-only origin main
    git switch -c sync/v0.15.0
    ```
-3. **태그 머지.**
+3. **태그 머지.** 릴리스 태그끼리는 조상 관계가 아니라서 일반 `git merge`는 포크가 고치지 않은 파일에서도 충돌한다. 태그의 트리를 그대로 받고 포크 전용 파일만 되돌린다. 트리가 깨끗할 때 실행한다(`read-tree --reset -u`가 커밋하지 않은 변경을 덮는다).
    ```bash
-   git merge --no-ff v0.15.0 -m "merge upstream v0.15.0"
+   # 포크 전용 경로: 지난 업스트림 태그에 없던 파일 + 다시 쓴 README
+   git diff --name-only --diff-filter=A v0.14.0 main > /tmp/forkonly.txt
+   printf 'README.md\nREADME.ko.md\n' >> /tmp/forkonly.txt
+   git merge -s ours --no-commit --no-ff v0.15.0
+   git read-tree --reset -u v0.15.0
+   git checkout main --pathspec-from-file=/tmp/forkonly.txt
    ```
-4. **충돌을 파일별로 푼다.**
+4. **파일별로 맞춘다.** 끝나면 `git diff --cached --name-only v0.15.0`에 포크 파일과 아래 공유 파일만 나와야 한다. 그다음 `git commit -m "merge upstream v0.15.0"`.
 
-   | 파일                                                                 | 방법                                                                                                                                               |
-   | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `README.md`, `README.ko.md`                                          | 우리 것을 남긴다(`git checkout --ours`). 업스트림 README의 변경 중 포크 사용자에게도 해당하는 것(새 에이전트, 요구 사항, 라이선스)만 손으로 옮긴다 |
-   | `app.config.js`, `_layout.tsx`, `host-page.tsx`                      | 업스트림 버전을 받고 `phone-fork:` 줄을 다시 넣는다. 줄 수는 §4.3 표                                                                               |
-   | `scripts/phone/build-apk.sh`와 업스트림 `scripts/build-apk.mjs` 차이 | 포크 파일이라 충돌은 없다. 대신 `git diff v0.14.0 v0.15.0 -- scripts/build-apk.mjs`를 보고 단계·env가 바뀌었으면 `build-apk.sh`에 옮긴다           |
-   | 그 밖의 업스트림 파일                                                | 포크가 고치지 않았으므로 충돌하면 무언가 잘못 들어온 것이다. 업스트림 것을 받는다(`git checkout --theirs`)                                         |
+   | 파일                                                                 | 방법                                                                                                                                     |
+   | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+   | `README.md`, `README.ko.md`                                          | 3단계에서 우리 것이 남는다. 업스트림 README의 변경 중 포크 사용자에게도 해당하는 것(새 에이전트, 요구 사항, 라이선스)만 손으로 옮긴다    |
+   | `app.config.js`, `_layout.tsx`, `host-page.tsx`                      | 3단계 뒤에는 업스트림 버전 그대로다. `phone-fork:` 줄을 다시 넣는다. 줄 수는 §4.3 표                                                     |
+   | `scripts/phone/build-apk.sh`와 업스트림 `scripts/build-apk.mjs` 차이 | 포크 파일이라 충돌은 없다. 대신 `git diff v0.14.0 v0.15.0 -- scripts/build-apk.mjs`를 보고 단계·env가 바뀌었으면 `build-apk.sh`에 옮긴다 |
+   | 그 밖의 업스트림 파일                                                | 태그와 같아야 한다. 다르면 무언가 잘못 들어온 것이다                                                                                     |
 
 5. **포크 접점 확인.**
    ```bash
@@ -82,6 +87,7 @@ git remote set-url --push upstream DISABLED
 | 증상                                                          | 원인과 조치                                                                                                                                                 |
 | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm view @getpaseo/cli@<버전>`이 비어 있음                   | 업스트림이 아직 npm에 게시하지 않았다. 게시될 때까지 기다린다. 빌드해서 내보내면 폰의 업데이트가 `paseo` 단계에서 실패한다(이전 데몬으로 시작은 됨)         |
+| `npm install`이 `postinstall-patches`에서 실패                | 업스트림이 patch 파일을 바꿔 옛 패키지에 적용되지 않았다. 스크립트가 그 패키지를 지웠으므로 `npm install`을 한 번 더 돌린다                                 |
 | 빌드가 Node sha256 줄이 없다며 실패                           | 6단계의 `node-sha256.txt`를 빠뜨렸다                                                                                                                        |
 | 폰 업데이트가 `download`에서 `checksum`으로 실패              | `node-sha256.txt`의 값이 틀렸다. 값을 다시 확인하고 새 빌드를 낸다                                                                                          |
 | `rg "phone-fork:"` 수가 다름, 또는 import 경로 typecheck 오류 | 업스트림이 포크가 고친 파일을 옮기거나 이름을 바꿨다. 새 위치에 같은 줄을 넣고 §4.3 표의 경로를 고친다                                                      |
