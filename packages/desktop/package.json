@@ -44,7 +44,7 @@
     "@types/node": "24.6.0",
     "@types/ws": "8.18.1",
     "electron": "44.12.2",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "unzip-crx-3": "0.2.0",
     "vitest": "4.1.12",
     "wait-on": "8.0.5"
